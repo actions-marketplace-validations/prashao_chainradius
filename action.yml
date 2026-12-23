@@ -1,5 +1,6 @@
 name: "ChainRadius Supply-Chain & Shadow-AI Scan"
-description: "Read-only external supply-chain & drift scanner with GitHub SARIF output"
+description: "Read-only external, runtime browser (PCI-DSS 6.4.3/11.6.1) & drift scanner with SARIF output"
+author: "prashao"
 branding:
   icon: "shield"
   color: "blue"
@@ -36,21 +37,64 @@ inputs:
     description: "Output path for offline interactive HTML blast-radius graph"
     required: false
     default: "chainradius.html"
+  version:
+    description: "Release tag to download (defaults to latest)"
+    required: false
+    default: "latest"
+
+outputs:
+  sarif-file:
+    description: "Path to the generated SARIF 2.1.0 report"
+    value: ${{ inputs.sarif-file }}
+  html-file:
+    description: "Path to the generated interactive HTML blast-radius graph"
+    value: ${{ inputs.html-file }}
+  json-file:
+    description: "Path to the generated JSON report"
+    value: "chainradius-current.json"
 
 runs:
   using: "composite"
   steps:
-    - name: Setup Rust toolchain
-      uses: dtolnay/rust-toolchain@stable
-
-    - name: Build chainradius
+    - name: Install prebuilt chainradius binary
+      id: install
       shell: bash
-      run: cargo build --release --manifest-path "${{ github.action_path }}/Cargo.toml"
+      run: |
+        OS="$(uname -s)"
+        ARCH="$(uname -m)"
+        ASSET=""
+        if [ "$OS" = "Linux" ] && [ "$ARCH" = "x86_64" ]; then
+          ASSET="chainradius-linux-x86_64.tar.gz"
+        elif [ "$OS" = "Darwin" ] && [ "$ARCH" = "arm64" ]; then
+          ASSET="chainradius-macos-arm64.tar.gz"
+        elif [ "$OS" = "Darwin" ] && [ "$ARCH" = "x86_64" ]; then
+          ASSET="chainradius-macos-x86_64.tar.gz"
+        fi
+
+        BIN_DIR="${RUNNER_TEMP}/chainradius-bin"
+        mkdir -p "$BIN_DIR"
+
+        if [ -n "$ASSET" ]; then
+          if [ "${{ inputs.version }}" = "latest" ]; then
+            URL="https://github.com/prashao/chainradius/releases/latest/download/${ASSET}"
+          else
+            URL="https://github.com/prashao/chainradius/releases/download/${{ inputs.version }}/${ASSET}"
+          fi
+          if curl -fsSL "$URL" | tar -xz -C "$BIN_DIR"; then
+            chmod +x "${BIN_DIR}/chainradius"
+            echo "bin=${BIN_DIR}/chainradius" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+        fi
+
+        echo "Prebuilt binary unavailable for ${OS}/${ARCH}; building from source..."
+        cargo build --release --manifest-path "${{ github.action_path }}/Cargo.toml"
+        echo "bin=${{ github.action_path }}/target/release/chainradius" >> "$GITHUB_OUTPUT"
 
     - name: Run chainradius scan
       shell: bash
       run: |
-        BIN="${{ github.action_path }}/target/release/chainradius"
+        BIN="${{ steps.install.outputs.bin }}"
         ARGS=(scan "${{ inputs.domain }}" --json chainradius-current.json --sarif "${{ inputs.sarif-file }}" --html "${{ inputs.html-file }}")
         if [ "${{ inputs.subdomains }}" = "true" ]; then
           ARGS+=(--subdomains)
@@ -70,7 +114,7 @@ runs:
       if: inputs.baseline != ''
       shell: bash
       run: |
-        BIN="${{ github.action_path }}/target/release/chainradius"
+        BIN="${{ steps.install.outputs.bin }}"
         DIFF_ARGS=(diff "${{ inputs.baseline }}" chainradius-current.json)
         if [ -n "${{ inputs.fail-on }}" ]; then
           DIFF_ARGS+=(--fail-on "${{ inputs.fail-on }}")

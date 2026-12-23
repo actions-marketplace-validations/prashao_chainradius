@@ -2,13 +2,16 @@
 
 [![CI](https://github.com/prashao/chainradius/actions/workflows/ci.yml/badge.svg)](https://github.com/prashao/chainradius/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/prashao/chainradius)](https://github.com/prashao/chainradius/releases/latest)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Interactive_Graph-5ce1e6?style=flat)](https://prashao.github.io/chainradius/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 **Map every third-party vendor, frontend script, DNS tether, and Shadow-AI OAuth agent attached to your organisation — and see your exact blast radius in 15 seconds.**
 
 Built in Rust as a single, read-only, zero-telemetry static binary (~2.5 MB).
 
-![ChainRadius Interactive Blast-Radius Graph](docs/screenshot.png)
+**[▶ Try the Live Interactive Blast-Radius Graph Demo (no install required)](https://prashao.github.io/chainradius/)**
+
+[![ChainRadius Interactive Blast-Radius Graph](docs/screenshot.png)](https://prashao.github.io/chainradius/)
 
 ---
 
@@ -99,9 +102,9 @@ chainradius diff baseline.json current.json --fail-on high
 ```
 Fails the build (exit code `2`) when a **new** third-party vendor, script, or Shadow-AI permission raises risk above your threshold — **or when any runtime third-party script silently changes its SHA-384 content hash (`PCI-1161-TAMPER`)**.
 
-Or drop it straight into GitHub Actions with SARIF upload:
+Or drop it straight into GitHub Actions with SARIF upload (downloads the prebuilt ~2.5 MB binary in ~3 seconds):
 ```yaml
-- uses: prashao/chainradius@v0.2.0
+- uses: prashao/chainradius@v0.2.1
   with:
     domain: example.com
     browser: "true"

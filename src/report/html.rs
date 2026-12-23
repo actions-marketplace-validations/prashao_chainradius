@@ -23,6 +23,8 @@ pub fn to_html(report: &BlastRadiusReport) -> String {
   body {{ margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }}
   header {{ padding: 20px 28px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: #0f162b; }}
   .brand {{ font-weight: 800; letter-spacing: 0.08em; color: #5ce1e6; font-size: 14px; }}
+  .brand a {{ color: #5ce1e6; text-decoration: none; }}
+  .brand a:hover {{ text-decoration: underline; }}
   h1 {{ margin: 4px 0 0; font-size: 22px; }}
   .meta {{ color: var(--muted); font-size: 12px; }}
   .container {{ max-width: 1320px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }}
@@ -56,7 +58,7 @@ pub fn to_html(report: &BlastRadiusReport) -> String {
 <body>
 <header>
   <div>
-    <div class="brand">CHAINRADIUS // READ-ONLY SUPPLY-CHAIN &amp; SHADOW-AI BLAST RADIUS</div>
+    <div class="brand"><a href="https://github.com/prashao/chainradius" target="_blank" rel="noopener">CHAINRADIUS</a> // READ-ONLY SUPPLY-CHAIN &amp; SHADOW-AI BLAST RADIUS</div>
     <h1 id="target-title">{target}</h1>
     <div class="meta" id="meta-line"></div>
   </div>
