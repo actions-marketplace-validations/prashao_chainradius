@@ -20,14 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: dtolnay/rust-toolchain@stable
+
       - name: Generate live interactive demo HTML
         run: |
           mkdir -p _site
-          if curl -fsSL https://github.com/prashao/chainradius/releases/latest/download/chainradius-linux-x86_64.tar.gz | tar -xz; then
-            ./chainradius demo --html _site/index.html --quiet
-          else
-            cargo run --release -- demo --html _site/index.html --quiet
-          fi
+          cargo run -- demo --html _site/index.html --quiet
 
       - uses: actions/configure-pages@v5
 

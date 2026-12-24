@@ -16,42 +16,42 @@ pub fn to_html(report: &BlastRadiusReport) -> String {
 <title>ChainRadius — {target} Blast-Radius Report</title>
 <style>
   :root {{
-    --bg: #0b1020; --panel: #131a2e; --border: #243052; --text: #e6ecff; --muted: #8ea0c8;
-    --crit: #ff4d6d; --high: #ff8c42; --med: #f9c74f; --low: #4ea8de; --ok: #2ec4b6;
+    --bg: #ffffff; --panel: #ffffff; --subtle: #f8fafc; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --brand: #0369a1; --crit: #dc2626; --high: #ea580c; --med: #b45309; --low: #2563eb; --ok: #15803d;
   }}
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }}
-  header {{ padding: 20px 28px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: #0f162b; }}
-  .brand {{ font-weight: 800; letter-spacing: 0.08em; color: #5ce1e6; font-size: 14px; }}
-  .brand a {{ color: #5ce1e6; text-decoration: none; }}
+  header {{ padding: 20px 28px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: var(--subtle); }}
+  .brand {{ font-weight: 800; letter-spacing: 0.08em; color: var(--brand); font-size: 14px; }}
+  .brand a {{ color: var(--brand); text-decoration: none; }}
   .brand a:hover {{ text-decoration: underline; }}
-  h1 {{ margin: 4px 0 0; font-size: 22px; }}
+  h1 {{ margin: 4px 0 0; font-size: 22px; color: #000000; }}
   .meta {{ color: var(--muted); font-size: 12px; }}
   .container {{ max-width: 1320px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }}
   .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }}
-  .card {{ background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }}
-  .kpi-label {{ color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }}
+  .card {{ background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }}
+  .kpi-label {{ color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }}
   .kpi-val {{ font-size: 28px; font-weight: 800; margin-top: 6px; }}
-  .graph-wrap {{ background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }}
+  .graph-wrap {{ background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }}
   .graph-head {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }}
   .hint {{ color: var(--muted); font-size: 13px; }}
-  button.reset {{ background: #1e2a4a; color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; }}
-  button.reset:hover {{ background: #2a3a66; }}
-  svg#graph {{ width: 100%; height: 480px; background: radial-gradient(circle at center, #16203d 0%, #0d1326 75%); border-radius: 10px; border: 1px solid #1d2847; }}
+  button.reset {{ background: #f1f5f9; color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }}
+  button.reset:hover {{ background: #e2e8f0; }}
+  svg#graph {{ width: 100%; height: 480px; background: #f8fafc; border-radius: 10px; border: 1px solid var(--border); }}
   .toolbar {{ display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }}
-  input.search, select.filter {{ background: #0d1326; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; }}
+  input.search, select.filter {{ background: #ffffff; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; }}
   input.search {{ flex: 1; min-width: 240px; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-  th, td {{ text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }}
-  th {{ color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }}
+  th, td {{ text-align: left; padding: 11px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; color: var(--text); }}
+  th {{ color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; background: var(--subtle); }}
   .pill {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }}
-  .sev-critical {{ background: rgba(255,77,109,0.2); color: var(--crit); border: 1px solid var(--crit); }}
-  .sev-high {{ background: rgba(255,140,66,0.2); color: var(--high); border: 1px solid var(--high); }}
-  .sev-medium {{ background: rgba(249,199,79,0.2); color: var(--med); border: 1px solid var(--med); }}
-  .sev-low {{ background: rgba(78,168,222,0.2); color: var(--low); border: 1px solid var(--low); }}
-  code {{ background: #090e1c; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #9be7ff; word-break: break-all; }}
-  .cmd {{ display: block; margin-top: 6px; padding: 6px 8px; border-left: 3px solid #5ce1e6; }}
-  .legend {{ display: flex; gap: 16px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }}
+  .sev-critical {{ background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }}
+  .sev-high {{ background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }}
+  .sev-medium {{ background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }}
+  .sev-low {{ background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }}
+  code {{ background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #0f172a; border: 1px solid #e2e8f0; word-break: break-all; }}
+  .cmd {{ display: block; margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--brand); }}
+  .legend {{ display: flex; gap: 16px; font-size: 12px; color: var(--text); flex-wrap: wrap; font-weight: 500; }}
   .dot {{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }}
 </style>
 </head>
@@ -63,11 +63,11 @@ pub fn to_html(report: &BlastRadiusReport) -> String {
     <div class="meta" id="meta-line"></div>
   </div>
   <div class="legend">
-    <span><i class="dot" style="background:#5ce1e6"></i>Organization</span>
-    <span><i class="dot" style="background:#ff4d6d"></i>Critical</span>
-    <span><i class="dot" style="background:#ff8c42"></i>High</span>
-    <span><i class="dot" style="background:#f9c74f"></i>Medium</span>
-    <span><i class="dot" style="background:#4ea8de"></i>Low</span>
+    <span><i class="dot" style="background:#0284c7"></i>Organization</span>
+    <span><i class="dot" style="background:#dc2626"></i>Critical</span>
+    <span><i class="dot" style="background:#ea580c"></i>High</span>
+    <span><i class="dot" style="background:#d97706"></i>Medium</span>
+    <span><i class="dot" style="background:#2563eb"></i>Low</span>
   </div>
 </header>
 
@@ -122,7 +122,7 @@ pub fn to_html(report: &BlastRadiusReport) -> String {
 const REPORT = {report_json};
 let SELECTED_VENDOR = null;
 
-const SEV_COLOR = {{ critical: '#ff4d6d', high: '#ff8c42', medium: '#f9c74f', low: '#4ea8de' }};
+const SEV_COLOR = {{ critical: '#dc2626', high: '#ea580c', medium: '#d97706', low: '#2563eb' }};
 
 function esc(s) {{
   return String(s ?? '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
@@ -135,7 +135,7 @@ function init() {{
   const s = REPORT.summary;
   const kpis = [
     ['Blast Radius Score', `${{s.blast_radius_score}}/100 (${{s.risk_grade}})`, s.blast_radius_score >= 60 ? 'var(--crit)' : 'var(--high)'],
-    ['Third-Party Tethers', s.total_vendors, '#5ce1e6'],
+    ['Third-Party Tethers', s.total_vendors, 'var(--brand)'],
     ['Shadow AI / Agents', s.shadow_ai_apps, s.shadow_ai_apps > 0 ? 'var(--high)' : 'var(--ok)'],
     ['Critical Findings', s.critical_count, s.critical_count > 0 ? 'var(--crit)' : 'var(--ok)'],
     ['High Findings', s.high_count, s.high_count > 0 ? 'var(--high)' : 'var(--ok)'],
@@ -203,18 +203,18 @@ function renderGraph() {{
     const cursor = clickable ? 'cursor:pointer;' : '';
     html += `<g style="${{cursor}}opacity:${{op}}" ${{onclick}}>`;
     if (shape === 'rect') {{
-      html += `<rect x="${{p.x - 95}}" y="${{p.y - 16}}" width="190" height="32" rx="6" fill="#131c36" stroke="${{fill}}" stroke-width="1.5" />`;
-      html += `<text x="${{p.x}}" y="${{p.y + 4}}" fill="#e6ecff" font-size="11" text-anchor="middle">${{esc(shortLabel)}}</text>`;
+      html += `<rect x="${{p.x - 95}}" y="${{p.y - 16}}" width="190" height="32" rx="6" fill="#ffffff" stroke="${{fill}}" stroke-width="1.8" />`;
+      html += `<text x="${{p.x}}" y="${{p.y + 4}}" fill="#0f172a" font-size="11" font-weight="600" text-anchor="middle">${{esc(shortLabel)}}</text>`;
     }} else {{
-      html += `<circle cx="${{p.x}}" cy="${{p.y}}" r="${{r}}" fill="${{fill}}" stroke="#0b1020" stroke-width="2" />`;
-      html += `<text x="${{p.x}}" y="${{p.y + r + 14}}" fill="#e6ecff" font-size="11" font-weight="${{n.kind==='organization'?700:500}}" text-anchor="middle">${{esc(shortLabel)}}</text>`;
+      html += `<circle cx="${{p.x}}" cy="${{p.y}}" r="${{r}}" fill="${{fill}}" stroke="#ffffff" stroke-width="2.5" />`;
+      html += `<text x="${{p.x}}" y="${{p.y + r + 14}}" fill="#0f172a" font-size="11" font-weight="${{n.kind==='organization'?700:600}}" text-anchor="middle">${{esc(shortLabel)}}</text>`;
     }}
     html += `</g>`;
   }};
 
-  assetNodes.forEach(n => drawNode(n, 10, SEV_COLOR[n.severity] || '#4ea8de', 'rect'));
-  midNodes.forEach(n => drawNode(n, n.kind === 'ai_agent' ? 14 : 11, SEV_COLOR[n.severity] || '#4ea8de', 'circle'));
-  drawNode(orgNode, 22, '#5ce1e6', 'circle');
+  assetNodes.forEach(n => drawNode(n, 10, SEV_COLOR[n.severity] || '#2563eb', 'rect'));
+  midNodes.forEach(n => drawNode(n, n.kind === 'ai_agent' ? 14 : 11, SEV_COLOR[n.severity] || '#2563eb', 'circle'));
+  drawNode(orgNode, 22, '#0284c7', 'circle');
 
   svg.innerHTML = html;
 }}
@@ -261,7 +261,7 @@ function renderTable() {{
       <td><span class="pill sev-${{f.severity}}">${{f.severity}}</span><div class="meta" style="margin-top:4px">${{esc(f.rule_id)}}</div></td>
       <td><strong>${{esc(f.vendor)}}</strong><div class="meta">${{esc(f.category)}} • ${{esc(f.surface)}}</div></td>
       <td><strong>${{esc(f.title)}}</strong><div style="margin-top:4px">${{esc(f.description)}}</div><div style="margin-top:6px"><code>${{esc(f.evidence)}}</code></div></td>
-      <td><div>${{esc(f.blast_radius_impact)}}</div><div style="margin-top:6px;color:#80ed99"><strong>Fix:</strong> ${{esc(f.remediation)}}</div>${{f.remediation_cmd ? `<code class="cmd">${{esc(f.remediation_cmd)}}</code>` : ''}}</td>
+      <td><div>${{esc(f.blast_radius_impact)}}</div><div style="margin-top:6px;color:#15803d"><strong>Fix:</strong> ${{esc(f.remediation)}}</div>${{f.remediation_cmd ? `<code class="cmd">${{esc(f.remediation_cmd)}}</code>` : ''}}</td>
     </tr>
   `).join('') : `<tr><td colspan="4" class="meta">No findings match the current filter.</td></tr>`;
 }}
